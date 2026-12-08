@@ -7,6 +7,8 @@ export const users = pgTable("users", {
   displayName: text("display_name"),
   email: text("email"),
   avatarUrl: text("avatar_url"),
+  // Pairwise subject from "Sign in with d1v" (stable per user within this project).
+  d1vSub: text("d1v_sub").unique(),
   createdAt: timestamp("created_at", { withTimezone: false }).defaultNow().notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: false }).defaultNow().notNull(),
 });

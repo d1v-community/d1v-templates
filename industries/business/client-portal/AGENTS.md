@@ -51,3 +51,22 @@ Treat failing `typecheck` or `lint` as blockers and record any environment block
 ## Handoff Format
 
 - Each validator handoff must include `Result`, `Checked`, `Passed`, `Failed`, `Not checked`, `Risk`, and `Plan update`.
+
+## Sign in with d1v
+
+Optional login with a d1v account, added on top of the email-code login. It is off until the
+project's "d1v login" integration is enabled (CLI / d1v project settings / `integrations/ensure`
+with `d1v_login: true`), which injects `D1V_OAUTH_ISSUER`, `D1V_OAUTH_CLIENT_ID`,
+`D1V_OAUTH_CLIENT_SECRET` and `D1V_OAUTH_APP_ORIGINS`.
+
+- Server: `app/services/d1v-oauth.server.ts` (PKCE, state cookie, ES256 id_token check),
+  `app/services/d1v-user.server.ts` (maps the d1v identity onto `users`).
+- Routes: `GET /api/auth/d1v/start?returnTo=/path` and `GET /api/auth/d1v/callback`.
+  The callback sets the same `auth-token` cookie as `api.auth.verify-login.ts`; nothing else changes.
+- UI: `<SignInWithD1v returnTo="/portal" />`; show it only when the loader returns
+  `isD1vLoginEnabled()`. Errors come back as `/login?d1v_error=<code>`.
+- Data: `users.d1v_sub` (unique). An existing email user is linked only when d1v says the email is
+  verified; an unverified email that matches an existing user is refused (`email_conflict`).
+- To add this to another app built from an older template, copy these five files, the
+  `d1v_sub` column (schema + the `alter table` lines at the end of `drizzle/0000_init.sql`), the env
+  entries in `app/utils/env.server.ts`, and the button on the login page.

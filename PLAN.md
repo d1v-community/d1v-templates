@@ -617,3 +617,10 @@ Here are the specific UI optimization and layout division plans based on current
 3. Category schema packs + seeded core workflows
 4. Retention and expansion modules by category
 5. Workflow-native AI and analytics instrumentation
+
+## Sign in with d1v in every auth template (2026-12-08)
+
+- Outcome: every Remix auth template ships the optional "Sign in with d1v" module (button shows only when the project's d1v login integration injected `D1V_OAUTH_*`).
+- Scope: `foundations/remix-neon-auth-pay` (default template), `foundations/remix-neon-auth`, and all 12 `industries/*` templates; published `d1v-community/*-template` repos receive the same diff.
+- Verification: `pnpm run typecheck` in all 14 directories; local run of the foundation confirmed `/login` renders the button and `/api/auth/d1v/start` redirects to `https://api.d1v.ai/oauth/authorize` with PKCE.
+- Status: done. The d1v backend enables the integration by default for new projects (d1v_sever `docs/architecture/sign-in-with-d1v.md` §16).
