@@ -1,18 +1,23 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from '@remix-run/react';
+import { Link, useLoaderData, useNavigate, useSearchParams } from '@remix-run/react';
 import type { LoaderFunctionArgs } from '@remix-run/node';
 import { redirect } from '@remix-run/node';
 import { ClientOnly } from '~/components/ClientOnly';
 import { SITE_CONFIG } from '~/constants/site';
+import { SignInWithD1v, d1vLoginErrorMessage } from '~/components/auth/SignInWithD1v';
+import { isD1vLoginEnabled } from '~/services/d1v-oauth.server';
 import { getUserFromRequest } from '~/utils/auth.server';
 
 export async function loader({ request }: LoaderFunctionArgs) {
   if (await getUserFromRequest(request)) return redirect('/console');
-  return null;
+  return { d1vLoginEnabled: isD1vLoginEnabled() };
 }
 
 export default function Login() {
   const navigate = useNavigate();
+  const { d1vLoginEnabled } = useLoaderData<typeof loader>();
+  const [searchParams] = useSearchParams();
+  const d1vError = d1vLoginErrorMessage(searchParams.get('d1v_error'));
   const config = SITE_CONFIG.login;
   const [step, setStep] = useState<'email' | 'code'>('email');
   const [email, setEmail] = useState('');
@@ -135,13 +140,22 @@ export default function Login() {
             <p className="mt-4 text-sm leading-6 text-[#aab3a4]">
               {step === 'email' ? config.emailHint : `Enter the six-digit code sent to ${email}.`}
             </p>
-            {error ? (
+            {error || d1vError ? (
               <p
                 role="alert"
                 className="mt-6 border border-[#ff765f] bg-[#351d18] px-4 py-3 text-sm text-[#ff9b89]"
               >
-                {error}
+                {error || d1vError}
               </p>
+            ) : null}
+            {d1vLoginEnabled && step === 'email' ? (
+              <div className="mt-8">
+                <SignInWithD1v
+                  returnTo="/console"
+                  className="flex items-center justify-center gap-2 w-full rounded-md border border-[#60685b] bg-[#10120f] px-4 py-3 text-white transition hover:border-[#badf43] text-sm font-semibold"
+                />
+                <p className="mt-4 text-center text-xs leading-6 text-[#aab3a4]">or continue with email</p>
+              </div>
             ) : null}
             {step === 'email' ? (
               <form onSubmit={sendCode} className="mt-8 space-y-5">

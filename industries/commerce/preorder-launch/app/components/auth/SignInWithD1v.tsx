@@ -33,7 +33,8 @@ export function SignInWithD1v({
       }
     >
       <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4">
-        <rect width="24" height="24" rx="6" fill="currentColor" />
+        {/* Fixed colors so the mark stays readable on both light and dark buttons. */}
+        <rect width="24" height="24" rx="6" fill="#111111" />
         <text x="12" y="16.5" textAnchor="middle" fontSize="11" fontWeight="700" fill="white" fontFamily="system-ui, sans-serif">
           d1v
         </text>

@@ -111,3 +111,7 @@ create table if not exists archive_releases (
   created_at timestamp not null default now(),
   updated_at timestamp not null default now()
 );
+
+-- Sign in with d1v: idempotent so it also upgrades databases created before this column existed
+alter table users add column if not exists d1v_sub text;
+create unique index if not exists users_d1v_sub_idx on users(d1v_sub);

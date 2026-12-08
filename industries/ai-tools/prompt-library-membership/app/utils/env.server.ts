@@ -16,6 +16,11 @@ const envSchema = z.object({
 	PAY_CANCEL_URL: z.string().url().optional(),
 	D1V_PAI_BASE_URL: z.string().url().optional(),
 	D1V_PAI_API_KEY: z.string().optional(),
+	// Injected by the d1v "d1v login" project integration
+	D1V_OAUTH_ISSUER: z.string().url().optional(),
+	D1V_OAUTH_CLIENT_ID: z.string().optional(),
+	D1V_OAUTH_CLIENT_SECRET: z.string().optional(),
+	D1V_OAUTH_APP_ORIGINS: z.string().optional(),
 });
 
 const parsed = envSchema.safeParse(process.env);
@@ -79,6 +84,10 @@ export const env = {
 	D1V_PAI_API_KEY: parsed.success
 		? parsed.data.D1V_PAI_API_KEY
 		: process.env.D1V_PAI_API_KEY,
+	D1V_OAUTH_ISSUER: process.env.D1V_OAUTH_ISSUER,
+	D1V_OAUTH_CLIENT_ID: process.env.D1V_OAUTH_CLIENT_ID,
+	D1V_OAUTH_CLIENT_SECRET: process.env.D1V_OAUTH_CLIENT_SECRET,
+	D1V_OAUTH_APP_ORIGINS: process.env.D1V_OAUTH_APP_ORIGINS,
 };
 
 export const isProd = env.NODE_ENV === "production";
