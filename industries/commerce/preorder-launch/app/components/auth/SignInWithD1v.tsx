@@ -33,8 +33,9 @@ export function SignInWithD1v({
       }
     >
       <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4">
-        <rect width="24" height="24" rx="6" fill="currentColor" />
-        <text x="12" y="16.5" textAnchor="middle" fontSize="11" fontWeight="700" fill="white" fontFamily="system-ui, sans-serif">
+        {/* Outline + text in currentColor so the mark stays visible on light and dark buttons */}
+        <rect x="1" y="1" width="22" height="22" rx="6" fill="none" stroke="currentColor" strokeWidth="1.5" />
+        <text x="12" y="16" textAnchor="middle" fontSize="10" fontWeight="700" fill="currentColor" fontFamily="system-ui, sans-serif">
           d1v
         </text>
       </svg>
