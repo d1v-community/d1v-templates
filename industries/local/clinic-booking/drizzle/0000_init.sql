@@ -111,3 +111,8 @@ create table if not exists clinic_intake_forms (
   created_at timestamp not null default now(),
   updated_at timestamp not null default now()
 );
+
+-- Test-mode orders: livemode = false when the Payment Hub routed the payment to Stripe test mode
+alter table payment_entitlements add column if not exists livemode boolean not null default true;
+
+alter table payment_fulfillments add column if not exists livemode boolean not null default true;
