@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, index } from "drizzle-orm/pg-core";
+import { pgTable, boolean, text, timestamp, index } from "drizzle-orm/pg-core";
 
 // Users table
 export const users = pgTable("users", {
@@ -69,6 +69,8 @@ export const paymentEntitlements = pgTable("payment_entitlements", {
   accessLabel: text("access_label").notNull(),
   source: text("source").notNull(),
   lastTransactionId: text("last_transaction_id"),
+  // false = paid in Stripe test mode (a test order, no real money)
+  livemode: boolean("livemode").notNull().default(true),
   createdAt: timestamp("created_at", { withTimezone: false }).defaultNow().notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: false }).defaultNow().notNull(),
 });
@@ -84,6 +86,8 @@ export const paymentFulfillments = pgTable("payment_fulfillments", {
   fulfillmentStatus: text("fulfillment_status").notNull(),
   fulfillmentSource: text("fulfillment_source").notNull(),
   summaryLabel: text("summary_label").notNull(),
+  // false = paid in Stripe test mode (a test order, no real money)
+  livemode: boolean("livemode").notNull().default(true),
   createdAt: timestamp("created_at", { withTimezone: false }).defaultNow().notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: false }).defaultNow().notNull(),
 });

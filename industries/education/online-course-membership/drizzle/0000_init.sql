@@ -115,3 +115,8 @@ create table if not exists lesson_progress (
 -- Sign in with d1v: idempotent so it also upgrades databases created before this column existed
 alter table users add column if not exists d1v_sub text;
 create unique index if not exists users_d1v_sub_idx on users(d1v_sub);
+
+-- Test-mode orders: livemode = false when the Payment Hub routed the payment to Stripe test mode
+alter table payment_entitlements add column if not exists livemode boolean not null default true;
+
+alter table payment_fulfillments add column if not exists livemode boolean not null default true;

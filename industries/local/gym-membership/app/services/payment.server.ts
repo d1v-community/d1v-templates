@@ -38,6 +38,14 @@ export interface PaymentHubTransaction {
 	status?: string | null;
 	customerEmail?: string | null;
 	customerName?: string | null;
+	/**
+	 * `false` for a Stripe test-mode payment (no real money moved). The hub
+	 * returns these to a live token when the payer is the product owner or an
+	 * allow-listed tester, and always for a `hub_test_` token.
+	 */
+	livemode?: boolean;
+	/** `api`, `api_test`, `owner_sandbox` or `dashboard_test`. */
+	source?: string | null;
 	product?: {
 		id?: string | null;
 		name?: string | null;
@@ -90,6 +98,9 @@ export interface PaymentHubPaymentLinkResponse {
 	url: string;
 	id?: string;
 	active?: boolean;
+	/** `false` when the hub routed this checkout to Stripe test mode. */
+	livemode?: boolean;
+	source?: string | null;
 	metadata?: PaymentHubPaymentLinkMetadata;
 	product?: {
 		id: string;
@@ -106,6 +117,12 @@ export interface PaymentHubPaymentLinkResponse {
 export interface CreatePaymentHubPaymentLinkInput {
 	productId: string;
 	userId: string;
+	/**
+	 * The signed-in user's verified email. The hub uses it to route the
+	 * product owner's own purchases to Stripe test mode, so never pass an
+	 * email the customer typed into a form.
+	 */
+	customerEmail?: string | null;
 	buyerEmail?: string | null;
 	successUrl?: string | null;
 	cancelUrl?: string | null;
@@ -298,6 +315,15 @@ function normalizeProductsResponse(payload: unknown): PaymentHubProduct[] {
 	return [];
 }
 
+/**
+ * Reads the hub's `livemode` flag. Anything other than an explicit `false`
+ * counts as live, so older hub responses without the field stay live.
+ */
+export function readLivemode(record: Record<string, unknown>): boolean {
+	const value = record.livemode ?? record.live_mode;
+	return !(value === false || value === "false");
+}
+
 function normalizeTransaction(raw: unknown): PaymentHubTransaction {
 	const item = (raw ?? {}) as Record<string, unknown>;
 	const product =
@@ -358,6 +384,8 @@ function normalizeTransaction(raw: unknown): PaymentHubTransaction {
 				: typeof item.customer_name === "string"
 					? item.customer_name
 					: null,
+		livemode: readLivemode(item),
+		source: typeof item.source === "string" ? item.source : null,
 		product: product
 			? {
 					id: typeof product.id === "string" ? product.id : null,
@@ -547,11 +575,15 @@ export async function getPaymentHubRevenue(
 export async function createPaymentHubPaymentLink(
 	input: CreatePaymentHubPaymentLinkInput,
 ): Promise<PaymentHubPaymentLinkResponse> {
+	const customerEmail = input.customerEmail?.trim() || undefined;
 	const body = {
 		productId: input.productId,
 		userId: input.userId,
+		...(customerEmail ? { customerEmail } : {}),
 		customFields: {
-			buyerEmail: input.requireBuyerEmail ?? Boolean(input.buyerEmail),
+			buyerEmail:
+				input.requireBuyerEmail ??
+				Boolean(customerEmail ?? input.buyerEmail),
 			buyerName: input.requireBuyerName ?? false,
 		},
 		successUrl: input.successUrl ?? getPaymentSuccessUrl(),
@@ -570,6 +602,7 @@ export async function createPaymentHubPaymentLink(
 export async function getProductQuickPaymentLink(params: {
 	productId: string;
 	userId: string;
+	/** The signed-in user's verified email; never one typed into a form. */
 	email?: string | null;
 	successUrl?: string | null;
 	cancelUrl?: string | null;

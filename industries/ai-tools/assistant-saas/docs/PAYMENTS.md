@@ -427,6 +427,17 @@ Possible query params include:
 - `userId`
 - `user_id`
 
+### Test orders
+
+The Payment Hub can route a checkout to Stripe test mode instead of charging real money:
+
+- in production (live `PAY_API_TOKEN`), when the payer's email is the app owner's or an allow-listed tester's;
+- always, when the app runs with a test token (`hub_test_…`), which the platform injects into development and preview environments.
+
+For this to work the app sends the signed-in user's **verified** email as `customerEmail` when it creates the checkout link (`createManagedPaymentCheckout` does this). Never forward an email the customer typed into a form: anyone could enter the owner's email and pay with a test card.
+
+Transactions from the hub carry `livemode`. A test-mode payment (`livemode: false`) still grants access, but the entitlement and fulfillment rows store `livemode = false`, and `/pay/success` shows a "Test order" notice. Exclude these rows from revenue reports and real-world fulfillment such as shipping.
+
 ### Cancel page: `/pay/cancel`
 
 The cancel page is also intentionally generic.

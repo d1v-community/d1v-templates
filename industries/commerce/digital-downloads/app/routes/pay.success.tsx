@@ -54,6 +54,23 @@ function DetailRow({ label, value }: { label: string; value: string | null }) {
 	);
 }
 
+function TestOrderNotice() {
+	return (
+		<div
+			role="note"
+			className="mt-8 flex items-start gap-3 rounded-2xl border border-violet-200 bg-violet-50 p-5 dark:border-violet-900/60 dark:bg-violet-950/20"
+		>
+			<span className="shrink-0 rounded-full bg-violet-600 px-2.5 py-0.5 text-xs font-semibold uppercase tracking-[0.14em] text-white dark:bg-violet-500">
+				Test order
+			</span>
+			<p className="text-sm leading-6 text-violet-900 dark:text-violet-200">
+				This purchase was paid in test mode, so no real money was charged.
+				Access has been granted so you can try the full flow.
+			</p>
+		</div>
+	);
+}
+
 function FulfillmentStateCard({
 	status,
 	summary,
@@ -156,6 +173,8 @@ export default function PaySuccessPage() {
 							{SITE_CONFIG.paymentSuccess.description}
 						</p>
 					</div>
+
+					{result.livemode === false ? <TestOrderNotice /> : null}
 
 					<FulfillmentStateCard
 						status={result.status}

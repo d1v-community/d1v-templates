@@ -17,6 +17,7 @@ import {
 	createPaymentHubWebhook,
 	listPaymentHubTransactions,
 	listPaymentHubWebhooks,
+	readLivemode,
 	toPaymentHubUserId,
 	updatePaymentHubWebhook,
 	type CreatePaymentHubPaymentLinkInput,
@@ -42,6 +43,8 @@ export type NormalizedPaymentTransaction = {
 	customerEmail: string | null;
 	customerName: string | null;
 	createdAt: string | null;
+	/** `false` for a Stripe test-mode payment: grant access, but mark it as a test order. */
+	livemode: boolean;
 	raw: Record<string, unknown>;
 };
 
@@ -70,6 +73,8 @@ export type PaymentFulfillmentResult = {
 	businessRecordId?: string | null;
 	accessLabel?: string | null;
 	summary?: string | null;
+	/** `false` when the order was paid in Stripe test mode (no real money). */
+	livemode?: boolean;
 };
 
 const DESIRED_WEBHOOK_EVENTS = [
@@ -208,6 +213,7 @@ function normalizePaymentTransaction(
 				: typeof payload.created_at === "string"
 					? payload.created_at
 					: null,
+		livemode: readLivemode(payload),
 		raw: payload,
 	};
 }
@@ -365,6 +371,9 @@ export async function createManagedPaymentCheckout(input: {
 		const paymentLink = await createPaymentHubPaymentLink({
 			productId: input.productId,
 			userId: externalBuyerUserId,
+			// The account email was verified at sign-in, so the hub can trust it
+			// to recognise the app owner's own test purchases.
+			customerEmail: input.user.email ?? undefined,
 			buyerEmail: input.user.email ?? undefined,
 			successUrl,
 			cancelUrl,
@@ -456,6 +465,7 @@ async function upsertEntitlement(params: {
 				accessLabel: params.accessLabel,
 				source: params.source,
 				lastTransactionId: params.transaction.id,
+				livemode: params.transaction.livemode,
 				updatedAt: new Date(),
 			})
 			.where(eq(paymentEntitlements.id, entitlementId));
@@ -468,6 +478,7 @@ async function upsertEntitlement(params: {
 			accessLabel: params.accessLabel,
 			source: params.source,
 			lastTransactionId: params.transaction.id,
+			livemode: params.transaction.livemode,
 		});
 	}
 
@@ -552,6 +563,7 @@ async function recordFulfillment(params: {
 				fulfillmentStatus: "fulfilled",
 				fulfillmentSource: params.source,
 				summaryLabel: params.summary,
+				livemode: params.transaction.livemode,
 				updatedAt: new Date(),
 			})
 			.where(eq(paymentFulfillments.id, fulfillmentId));
@@ -568,6 +580,7 @@ async function recordFulfillment(params: {
 		fulfillmentStatus: "fulfilled",
 		fulfillmentSource: params.source,
 		summaryLabel: params.summary,
+		livemode: params.transaction.livemode,
 	});
 }
 
@@ -611,6 +624,7 @@ async function fulfillSucceededTransaction(params: {
 			businessRecordId: duplicate[0].businessRecordId,
 			accessLabel: duplicate[0].summaryLabel,
 			summary: duplicate[0].summaryLabel,
+			livemode: duplicate[0].livemode,
 		};
 	}
 
@@ -626,6 +640,7 @@ async function fulfillSucceededTransaction(params: {
 		accessLabel: "Paid access granted",
 		source: params.source,
 		lastTransactionId: params.transaction.id,
+		livemode: params.transaction.livemode,
 		createdAt: new Date(),
 		updatedAt: new Date(),
 	};
@@ -670,6 +685,7 @@ async function fulfillSucceededTransaction(params: {
 		businessRecordId: templateResult.businessRecordId,
 		accessLabel: templateResult.accessLabel,
 		summary: templateResult.summary,
+		livemode: params.transaction.livemode,
 	};
 }
 
@@ -821,6 +837,7 @@ async function readLocalFulfillmentForRequest(
 		businessRecordId: fulfillment[0].businessRecordId,
 		accessLabel: entitlement[0]?.accessLabel ?? null,
 		summary: fulfillment[0].summaryLabel,
+		livemode: fulfillment[0].livemode,
 	};
 }
 
