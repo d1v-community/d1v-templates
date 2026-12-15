@@ -219,7 +219,7 @@ export async function createAiAssistantReply(
 	}>("/chat/completions", {
 		method: "POST",
 		body: JSON.stringify({
-			model: assistant.model ?? "kimi-k2.5",
+			model: assistant.model ?? process.env.D1V_PAI_MODEL ?? "kimi-k2.5",
 			messages: [
 				{
 					role: "system",

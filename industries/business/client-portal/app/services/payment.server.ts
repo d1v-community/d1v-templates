@@ -207,18 +207,48 @@ async function paymentHubRequest<T>(
 	const payload = await parseJsonSafely(response);
 
 	if (!response.ok) {
-		const message =
-			typeof payload === "object" &&
-			payload !== null &&
-			"error" in payload &&
-			typeof (payload as { error?: unknown }).error === "string"
-				? (payload as { error: string }).error
-				: `Payment Hub request failed with status ${response.status}`;
-
-		throw new PaymentHubApiError(message, response.status, payload);
+		throw new PaymentHubApiError(
+			describePaymentHubError(payload, response.status),
+			response.status,
+			payload,
+		);
 	}
 
 	return payload as T;
+}
+
+/**
+ * Pay returns `{ message, errors?, code? }`; validation failures list field problems in `errors`.
+ * Keep that detail in the thrown message so callers (and coding agents) can see what to fix.
+ */
+function describePaymentHubError(payload: unknown, status: number): string {
+	const body =
+		typeof payload === "object" && payload !== null
+			? (payload as {
+					message?: unknown;
+					error?: unknown;
+					errors?: unknown;
+					code?: unknown;
+				})
+			: {};
+	const base =
+		typeof body.message === "string"
+			? body.message
+			: typeof body.error === "string"
+				? body.error
+				: typeof payload === "string" && payload.trim()
+					? payload.trim().slice(0, 300)
+					: `Payment Hub request failed with status ${status}`;
+	const parts = [base];
+	if (typeof body.code === "string") parts.push(`code=${body.code}`);
+	if (body.errors !== undefined) {
+		try {
+			parts.push(`details=${JSON.stringify(body.errors).slice(0, 500)}`);
+		} catch {
+			// ignore details that cannot be serialized
+		}
+	}
+	return parts.join(" | ");
 }
 
 function normalizeProduct(raw: unknown): PaymentHubProduct {

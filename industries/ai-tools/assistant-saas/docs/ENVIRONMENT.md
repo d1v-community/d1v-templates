@@ -1,5 +1,11 @@
 # Environment Variables Guide
 
+> **Provisioned by d1v.** This file documents the variables this template reads. d1v also injects
+> PAI (`D1V_PAI_*`), storage (`STORAGE_*`), email (`RESEND_*`), database (`PG*`, `NEON_*`) and
+> "Sign in with d1v" (`D1V_OAUTH_*`) variables. Each one is described in a `#` comment in `.env` and in the
+> full reference: https://www.d1v.ai/docs/environment. Enable a missing service with
+> `d1v project ensure <database|pay|pai|storage|email|d1v-login> --project-id <id>`.
+
 This guide explains the environment variables used by the Remix template, including authentication, database access, email delivery, Payment Hub integration, and deployment on your AI one-click application deployment platform.
 
 ## Table of Contents

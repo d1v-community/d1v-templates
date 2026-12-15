@@ -29,6 +29,18 @@ Use this file as the execution contract for work in this template.
 
 Treat failing `typecheck` or `lint` as blockers and record any environment blocker in `PLAN.md`.
 
+## d1v Platform
+
+This project runs on d1v. Use the `d1v` CLI (install: `curl -fsSL https://d1v.ai/install/d1v-cli.sh | bash`, agent guide: `d1v skill install`):
+
+- `.env` is provisioned by d1v; each variable has a `#` comment. Full reference: https://www.d1v.ai/docs/environment
+- Missing a service? `d1v project ensure database pay pai storage email d1v-login --project-id <id>`, then `d1v init . --project-id <id>` to refresh `.env`.
+- AI: `app/services/ai.server.ts` calls PAI at `D1V_PAI_BASE_URL` (already ends in `/v1`). List models with `GET $D1V_PAI_BASE_URL/models`; set `D1V_PAI_MODEL` to change the default.
+- Payments: `app/services/payment.server.ts`, docs in `docs/PAYMENTS.md`, API spec https://pay.d1v.ai/api/openapi.json.
+- Files: `uploadFile()` in `app/services/storage.server.ts`, docs in `docs/STORAGE.md`.
+- Ship: `d1v deploy preview --format json` and check the returned URL. Production (`d1v deploy prod`) only after the user confirms.
+- With `--format json`, CLI errors are JSON objects with `kind`, `code` and `hint`.
+
 ## Validator Registry
 
 - `@api-backend-qa`: routes, server logic, DTOs, auth gating, error handling, response shape
