@@ -38,6 +38,7 @@ This project runs on d1v. Use the `d1v` CLI (install: `curl -fsSL https://d1v.ai
 - AI: `app/services/ai.server.ts` calls PAI at `D1V_PAI_BASE_URL` (already ends in `/v1`). List models with `GET $D1V_PAI_BASE_URL/models`; set `D1V_PAI_MODEL` to change the default.
 - Payments: `app/services/payment.server.ts`, docs in `docs/PAYMENTS.md`, API spec https://pay.d1v.ai/api/openapi.json.
 - Files: `uploadFile()` in `app/services/storage.server.ts`, docs in `docs/STORAGE.md`.
+- Jobs and cron: `scheduleJob()` / `cancelJob()` / `verifyD1vRequest()` in `app/services/jobs.server.ts`, crons in `d1v.json` + `d1v cron sync`, docs in `docs/JOBS.md` (enable with `d1v project ensure jobs`).
 - Ship: `d1v deploy preview --format json` and check the returned URL. Production (`d1v deploy prod`) only after the user confirms.
 - With `--format json`, CLI errors are JSON objects with `kind`, `code` and `hint`.
 
