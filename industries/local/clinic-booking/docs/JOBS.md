@@ -16,7 +16,8 @@ d1v injects:
 
 ```env
 D1V_JOBS_API_URL=https://jobs.d1v.ai/v1
-D1V_JOBS_TOKEN=jobs_test_xxx     # server only; jobs_live_xxx in production
+D1V_JOBS_TOKEN=jobs_live_xxx     # server only; live: counts toward the quota, path -> production URL
+D1V_JOBS_TEST_TOKEN=jobs_test_xxx # server only; development / preview only, path -> development URL
 D1V_CRON_SECRET=whsec_xxx        # server only; verifies deliveries
 ```
 
@@ -110,8 +111,10 @@ export async function action({ request }: { request: Request }) {
 
 | Token | Where | Behavior |
 |---|---|---|
-| `jobs_test_…` | development / preview | Free, 1,000 deliveries per project per UTC day, delays up to 7 days. `path` targets the development URL. |
-| `jobs_live_…` | production (swapped at release) | Counts toward the plan quota. `path` targets the production URL. |
+| `jobs_live_…` in `D1V_JOBS_TOKEN` | every environment | Counts toward the plan quota. `path` targets the production URL, even when called from development. |
+| `jobs_test_…` in `D1V_JOBS_TEST_TOKEN` | development / preview | Free, 1,000 deliveries per project per UTC day, delays up to 7 days. `path` targets the development URL. |
+
+`app/services/jobs.server.ts` reads `D1V_JOBS_TOKEN`. To have callbacks reach your development app while you build, set `D1V_JOBS_TOKEN` to the value of `D1V_JOBS_TEST_TOKEN` in your local `.env`. Projects created before December 2026 may still have a `jobs_test_…` value in `D1V_JOBS_TOKEN`; releasing to production swaps it for the live token.
 
 `D1V_CRON_SECRET` is the same in both. Deliveries carry `X-D1V-Mode: test|live` (`verified.mode`).
 

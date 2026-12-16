@@ -432,7 +432,7 @@ Possible query params include:
 The Payment Hub can route a checkout to Stripe test mode instead of charging real money:
 
 - in production (live `PAY_API_TOKEN`), when the payer's email is the app owner's or an allow-listed tester's;
-- always, when the app runs with a test token (`hub_test_…`), which the platform injects into development and preview environments.
+- always, when the app runs with a test token (`hub_test_…`). The platform puts one in `PAY_TEST_API_TOKEN` in development and preview, while `PAY_API_TOKEN` holds the live token. To try checkouts with test cards while you build, set `PAY_API_TOKEN` to the test token in your local `.env`.
 
 For this to work the app sends the signed-in user's **verified** email as `customerEmail` when it creates the checkout link (`createManagedPaymentCheckout` does this). Never forward an email the customer typed into a form: anyone could enter the owner's email and pay with a test card.
 

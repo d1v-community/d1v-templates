@@ -272,7 +272,7 @@ PAY_BASE_URL=https://your-payment-gateway.example.com/api
 
 ### `PAY_API_TOKEN`
 
-**Description**: Bearer token used to authenticate with the payment API.
+**Description**: Bearer token used to authenticate with the payment API. The platform injects the **live** token here. In development and preview it also injects `PAY_TEST_API_TOKEN` (`hub_test_…`): checkouts created with that token use Stripe test cards and charge nothing.
 
 **Required**: Required if payment features are enabled
 
@@ -522,7 +522,8 @@ Injected by `d1v project ensure jobs --project-id <id>`. Used by `app/services/j
 | Variable | Example | Server only | Purpose |
 |---|---|---|---|
 | `D1V_JOBS_API_URL` | `https://jobs.d1v.ai/v1` | no | Jobs API base URL (this is the default) |
-| `D1V_JOBS_TOKEN` | `jobs_test_…` / `jobs_live_…` | yes | Schedules, reschedules and cancels jobs. Test token in development, swapped for the live token at production release |
+| `D1V_JOBS_TOKEN` | `jobs_live_…` | yes | Schedules, reschedules and cancels jobs. Live token: counts toward the quota and `path` targets the production URL |
+| `D1V_JOBS_TEST_TOKEN` | `jobs_test_…` | yes | Test token, development and preview only: free, 1,000 deliveries a day, `path` targets the development URL |
 | `D1V_CRON_SECRET` | `whsec_…` | yes | Verifies job and cron deliveries (`X-D1V-Signature` or `Authorization: Bearer`). Same value in development and production |
 
 ---
