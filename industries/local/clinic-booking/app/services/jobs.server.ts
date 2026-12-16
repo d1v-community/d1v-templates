@@ -193,7 +193,7 @@ function timing(options: { runAt?: Date | string | number; delaySeconds?: number
 }
 
 export type ScheduleJobOptions = {
-  /** Path on this project, e.g. "/api/jobs/remind". Resolves to the dev URL for test tokens, prod URL for live tokens. */
+  /** Path on this project, e.g. "/api/jobs/remind". Resolves against the production URL. */
   path?: string;
   /** Full https URL on one of the project's allowed hosts. Use path unless you need another host. */
   url?: string;

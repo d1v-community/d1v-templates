@@ -522,8 +522,7 @@ Injected by `d1v project ensure jobs --project-id <id>`. Used by `app/services/j
 | Variable | Example | Server only | Purpose |
 |---|---|---|---|
 | `D1V_JOBS_API_URL` | `https://jobs.d1v.ai/v1` | no | Jobs API base URL (this is the default) |
-| `D1V_JOBS_TOKEN` | `jobs_live_…` | yes | Schedules, reschedules and cancels jobs. Live token: counts toward the quota and `path` targets the production URL |
-| `D1V_JOBS_TEST_TOKEN` | `jobs_test_…` | yes | Test token, development and preview only: free, 1,000 deliveries a day, `path` targets the development URL |
+| `D1V_JOBS_TOKEN` | `jobs_live_…` | yes | Schedules, reschedules and cancels jobs. Live token, the same in every environment: counts toward the quota and `path` targets the production URL |
 | `D1V_CRON_SECRET` | `whsec_…` | yes | Verifies job and cron deliveries (`X-D1V-Signature` or `Authorization: Bearer`). Same value in development and production |
 
 ---

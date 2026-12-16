@@ -16,8 +16,7 @@ d1v injects:
 
 ```env
 D1V_JOBS_API_URL=https://jobs.d1v.ai/v1
-D1V_JOBS_TOKEN=jobs_live_xxx     # server only; live: counts toward the quota, path -> production URL
-D1V_JOBS_TEST_TOKEN=jobs_test_xxx # server only; development / preview only, path -> development URL
+D1V_JOBS_TOKEN=jobs_live_xxx     # server only; live token in every environment, path -> production URL
 D1V_CRON_SECRET=whsec_xxx        # server only; verifies deliveries
 ```
 
@@ -48,7 +47,7 @@ export async function moveBooking(old: { id: string; startsAt: Date }, next: { i
 }
 ```
 
-- `scheduleJob({ path | url, runAt | delaySeconds, body, headers, method, idempotencyKey, maxAttempts, timeoutSeconds })`. Omit `runAt` and `delaySeconds` to run now. `path` resolves against the development URL for test tokens and the production URL for live tokens.
+- `scheduleJob({ path | url, runAt | delaySeconds, body, headers, method, idempotencyKey, maxAttempts, timeoutSeconds })`. Omit `runAt` and `delaySeconds` to run now. `path` resolves against the production URL; pass a full `url` to reach another of the project's hosts.
 - Scheduling an `idempotencyKey` that exists returns that job with `existing: true`, whatever its state.
 - `getJob(ref)`, `rescheduleJob(ref, { runAt | delaySeconds, body?, headers? })`, `cancelJob(ref)` and `listJobs({ status, limit, cursor })`. `ref` is a job id (`"job_…"`), `{ id }` or `{ key }`.
 - `rescheduleJob` only works while the job is `scheduled` or `retrying`, otherwise `JobsError` 409 `CONFLICT`. `cancelJob` on a finished job is also 409; on an unknown key it is 404.
@@ -107,16 +106,11 @@ export async function action({ request }: { request: Request }) {
 - `410 Gone` = stop: the job becomes `failed` with `lastError: "gone"` and is not retried.
 - Anything else (non-2xx, timeout, network error) is retried: 30s, 2m, 10m, 30m, 1h, 3h, 6h, 12h, then daily, until `maxAttempts`. A `Retry-After` header in your response overrides the wait.
 
-## Test and live tokens
+## Live token
 
-| Token | Where | Behavior |
-|---|---|---|
-| `jobs_live_…` in `D1V_JOBS_TOKEN` | every environment | Counts toward the plan quota. `path` targets the production URL, even when called from development. |
-| `jobs_test_…` in `D1V_JOBS_TEST_TOKEN` | development / preview | Free, 1,000 deliveries per project per UTC day, delays up to 7 days. `path` targets the development URL. |
+`D1V_JOBS_TOKEN` is the project's live token (`jobs_live_…`), the same in development, preview and production; Jobs has no separate test token. Every delivery counts toward the plan quota. `path` resolves against the production URL, so to reach your development app pass a full `url` on its host, or give a cron `target: "development"`. If an old local `.env` still has a `jobs_test_…` token, requests get `UNAUTHORIZED`: run `d1v pull` to refresh it.
 
-`app/services/jobs.server.ts` reads `D1V_JOBS_TOKEN`. To have callbacks reach your development app while you build, set `D1V_JOBS_TOKEN` to the value of `D1V_JOBS_TEST_TOKEN` in your local `.env`. Projects created before December 2026 may still have a `jobs_test_…` value in `D1V_JOBS_TOKEN`; releasing to production swaps it for the live token.
-
-`D1V_CRON_SECRET` is the same in both. Deliveries carry `X-D1V-Mode: test|live` (`verified.mode`).
+`D1V_CRON_SECRET` is the same in every environment. Deliveries carry `X-D1V-Mode: live` (`verified.mode`).
 
 ## Plan limits
 
