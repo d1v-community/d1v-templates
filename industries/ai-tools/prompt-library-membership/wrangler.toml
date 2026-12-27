@@ -1,0 +1,9 @@
+name = "d1v-template"
+main = ".d1v-cloudflare/worker.js"
+compatibility_date = "2025-04-01"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = ".d1v-cloudflare/assets"
+binding = "ASSETS"
+run_worker_first = true

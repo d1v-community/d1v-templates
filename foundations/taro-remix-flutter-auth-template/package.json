@@ -22,7 +22,9 @@
     "flutter:pub:get": "cd apps/flutter_app && flutter pub get",
     "flutter:analyze": "cd apps/flutter_app && flutter analyze",
     "db:migrate": "node scripts/migrate.mjs",
-    "db:seed": "node scripts/seed.mjs"
+    "db:seed": "node scripts/seed.mjs",
+    "build:cloudflare": "pnpm run build && node scripts/build-cloudflare.mjs",
+    "build:cloudflare:with-mobile": "pnpm run build && node scripts/build-cloudflare.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.0.0",

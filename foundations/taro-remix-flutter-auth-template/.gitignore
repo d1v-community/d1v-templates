@@ -14,3 +14,5 @@ node_modules
 /apps/app/dist
 /.taro-home
 skills-lock.json
+.d1v-cloudflare/
+.wrangler/

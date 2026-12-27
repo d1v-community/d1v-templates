@@ -112,3 +112,9 @@ Each record includes:
 - [`industries/README.md`](/Users/apple/project/d1v_sever/d1v-templates/industries/README.md)
 - [`AGENTS.md`](/Users/apple/project/d1v_sever/d1v-templates/AGENTS.md)
 - [`PLAN.md`](/Users/apple/project/d1v_sever/d1v-templates/PLAN.md)
+
+## Cloudflare builds for Remix templates
+
+Run `pnpm run build:cloudflare` inside a Remix template to produce `.d1v-cloudflare/worker.js` and `.d1v-cloudflare/assets/`. Use Node 20 or newer and install the template's dependencies with its lockfile first. The supplied `wrangler.toml` configures the `ASSETS` binding, `nodejs_compat`, and a compatibility date that enables environment variables through `process.env`. Configure application secrets as Worker environment bindings. Existing `build` and Vercel configuration remain available.
+
+The Taro template also builds its H5 app by default using Node. The Flutter template builds Flutter Web using the Flutter SDK, or accepts prebuilt `public/app` assets; it fails if neither is available to prevent a broken app entry.

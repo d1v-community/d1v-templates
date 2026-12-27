@@ -9,7 +9,24 @@ Convert `d1v-templates` into an open-source-ready template registry with:
 - machine-readable metadata
 - plan-driven, verification-first execution rules
 
+## Cloudflare foundation adaptation
+
+- [x] Sui Next.js: added Cloudflare Worker, WASM modules and assets while preserving Vercel (owner: Next agent). Build and local `/` and `/api/users` checks passed; external integrations remain untested.
+- [x] HTML and empty foundations: HTML provides root `index.html`; empty foundation contains no app. No template changes needed (owner: Next agent; files inspected).
+
 ## Current Execution
+
+- Goal: ensure mobile web entrypoints are present in default Cloudflare builds.
+  - [x] Build and verify Taro H5; prevent Flutter builds from publishing without a usable app.
+    - Owner: templates agent
+    - Verification: Taro full build passed; Wrangler returned 200 for H5 index and JavaScript. Flutter full SDK build passed; a Node-only build with prebuilt assets passed, and with no SDK or assets failed clearly. New scripts/configs in all 16 templates are Git-visible, including nested repositories.
+    - Status: done; The self-hosted builder selects the Flutter SDK through d1vBuildSdk.
+
+- Goal: support Cloudflare builds for Remix foundations and industry templates while retaining existing builds.
+  - [x] Add standalone Worker and static asset builds across templates
+    - Owner: templates agent
+    - Verification: all 16 templates generated Worker and assets and passed `pnpm run typecheck`; Wrangler local returned 200 for the foundation homepage and CSS. Flutter Web and Taro H5 builds passed.
+    - Status: done; production deployment and authenticated flows not tested.
 
 - Goal: check and repair TypeScript errors in `foundations/taro-remix-flutter-auth-template`.
   - [x] Run root and Taro TypeScript checks

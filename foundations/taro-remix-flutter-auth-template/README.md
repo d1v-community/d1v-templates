@@ -58,3 +58,7 @@ flutter run --dart-define=API_BASE_URL=http://localhost:5173
 - `POST /api/auth/verify-login`
 - `GET /api/auth/me`
 - `POST /api/auth/logout`
+
+### Cloudflare Worker build
+
+`pnpm run build:cloudflare` builds the Remix backend and Taro H5 app with Node and writes `.d1v-cloudflare/worker.js` and `.d1v-cloudflare/assets/`. Install both root and app workspace dependencies before building. Deploy with `nodejs_compat` and an `ASSETS` binding as shown in `wrangler.toml`. The original `build` remains available for Vercel.

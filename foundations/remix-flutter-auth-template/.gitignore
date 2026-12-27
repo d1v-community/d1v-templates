@@ -11,3 +11,6 @@ node_modules
 .agents
 /public/app
 skills-lock.json
+
+.d1v-cloudflare/
+.wrangler/

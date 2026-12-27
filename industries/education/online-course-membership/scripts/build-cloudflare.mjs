@@ -1,0 +1,14 @@
+import { cpSync, existsSync, mkdirSync, rmSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { createRequire } from "node:module";
+const output = ".d1v-cloudflare";
+rmSync(output, { recursive: true, force: true });
+mkdirSync(`${output}/assets`, { recursive: true });
+cpSync("build/client", `${output}/assets`, { recursive: true });
+if (existsSync("public/app")) cpSync("public/app", `${output}/assets/app`, { recursive: true });
+const builtins = ["assert", "async_hooks", "buffer", "console", "crypto", "diagnostics_channel", "dns", "events", "fs", "fs/promises", "http", "https", "module", "net", "os", "path", "perf_hooks", "querystring", "stream", "string_decoder", "tls", "url", "util", "util/types", "worker_threads", "zlib"];
+const banner = builtins.map((name, index) => `import * as __d1v_builtin_${index} from "node:${name}";`).join("\n") + "\nconst require = (name) => { const modules = {" + builtins.map((name, index) => `${JSON.stringify(name)}: __d1v_builtin_${index}`).join(",") + "}; const m = modules[name.replace(/^node:/, '')]; if (!m) throw new Error('Unsupported module: ' + name); return m.default ?? m; };";
+const viteRequire = createRequire(import.meta.resolve("vite"));
+const esbuild = viteRequire.resolve("esbuild/bin/esbuild");
+const result = spawnSync(process.execPath, [esbuild, "scripts/cloudflare-worker.mjs", "--bundle", "--alias:pino=pino/browser", "--platform=node", "--format=esm", "--target=node20", `--outfile=${output}/worker.js`, `--banner:js=${banner}`], { stdio: "inherit" });
+if (result.status !== 0) process.exit(result.status ?? 1);

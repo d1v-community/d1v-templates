@@ -63,3 +63,7 @@ pnpm build:flutter:web
 - `POST /api/auth/verify-login`
 - `GET /api/auth/me`
 - `POST /api/auth/logout`
+
+### Cloudflare Worker build
+
+`pnpm run build:cloudflare` builds Remix and the Flutter Web app using the Flutter SDK, then writes `.d1v-cloudflare/worker.js` and `.d1v-cloudflare/assets/`. Without the SDK it can use a prebuilt `public/app` containing `index.html` and `main.dart.js`; otherwise the build fails so a deployment cannot silently ship a broken `/app` entry. The `d1vBuildSdk` package field selects the Flutter SDK on the self-hosted builder. Deploy with `nodejs_compat` and an `ASSETS` binding as shown in `wrangler.toml`. The original `build` remains available for Vercel.
